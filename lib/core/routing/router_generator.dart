@@ -1,0 +1,216 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:vitala_app/core/routing/app_routes.dart';
+import 'package:vitala_app/features/Appointment/view/appointment2.dart';
+import 'package:vitala_app/features/Appointment/view/appointment3.dart';
+import 'package:vitala_app/features/Appointment/view/home_appointment.dart';
+import 'package:vitala_app/features/Appointment/view/search.dart';
+import 'package:vitala_app/features/Appointment/view/wating_list.dart';
+import 'package:vitala_app/features/auth/presentation/view/createpassword.dart';
+import 'package:vitala_app/features/auth/presentation/view/login_screen.dart';
+import 'package:vitala_app/features/auth/presentation/view/register_screen.dart';
+import 'package:vitala_app/features/auth/presentation/view/role_selection_screen.dart';
+import 'package:vitala_app/features/auth/presentation/view/verify_screen.dart';
+import 'package:vitala_app/features/chatbot/presentation/chat_screen.dart';
+import 'package:vitala_app/features/e-consultation/view/eConsultation.dart';
+import 'package:vitala_app/features/home/presentation/view/HomeScreen.dart';
+import 'package:vitala_app/features/labs/view/addresspage.dart';
+import 'package:vitala_app/features/labs/view/book_lab.dart';
+import 'package:vitala_app/features/labs/view/home_labs.dart';
+import 'package:vitala_app/features/labs/view/resultpage.dart';
+import 'package:vitala_app/features/labs/view/test_details.dart';
+import 'package:vitala_app/features/onboarding/presentation/view/onboarding_screens.dart';
+import 'package:vitala_app/features/pharmacy/presentation/view/pharmacyhome.dart';
+import 'package:vitala_app/features/pharmacy/presentation/view/widgets/popular_categories.dart';
+import 'package:vitala_app/features/pharmacy/presentation/view/widgets/product_section.dart';
+import 'package:vitala_app/features/prescriptions/view/prescriptions_view.dart';
+import 'package:vitala_app/features/profile/presentation/view/profile.dart';
+import 'package:vitala_app/features/splash/presentation/view/forgetpassword.dart';
+import 'package:vitala_app/features/splash/presentation/view/splash_screen.dart';
+import 'dart:io';
+
+class RouterGenerator {
+  static GoRouter mainRoutingInOurApp = GoRouter(
+    initialLocation: AppRoutes.splash,
+    debugLogDiagnostics: true, 
+
+    routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        name: AppRoutes.splash,
+        builder: (context, state) => const Splash(),
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        name: AppRoutes.onboarding,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        name: AppRoutes.register,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        name: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.selectionscreen,
+        name: AppRoutes.selectionscreen,
+        builder: (context, state) =>  RoleSelectionScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.verify,
+        name: AppRoutes.verify,
+        builder: (context, state) => const VerifyScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgetpassword,
+        name: AppRoutes.forgetpassword,
+        builder: (context, state) => const Forgetpassword(),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        name: AppRoutes.home,
+        builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.labs,
+        name: AppRoutes.labs,
+        builder: (context, state) => const HomeLab(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.testDetails,
+        name: AppRoutes.testDetails,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return TestDetailsPage(
+            title: extra['title'] ?? 'Test',
+            sub: extra['sub'] ?? '',
+            price: extra['price'] ?? '',
+          );
+        },
+      ),
+
+      GoRoute(
+        path: '/booklab',
+        name: AppRoutes.booklab,
+        builder: (context, state) => const BookingPage(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.pharmacy,
+        name: AppRoutes.pharmacy,
+        builder: (context, state) => const Pharmacyhome(),
+      ),
+      GoRoute(
+        path: AppRoutes.categories,
+        name: AppRoutes.categories,
+        builder: (context, state) =>  PopularCategories(),
+      ),
+      GoRoute(
+        path: AppRoutes.productsection,
+        name: AppRoutes.productsection,
+        builder: (context, state) => const ProductSection(),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        name: AppRoutes.profile,
+        builder: (context, state) {
+          final image = state.extra as File?;
+          return ProfileView(initialImage: image);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.chatbot,
+        name: AppRoutes.chatbot,
+        builder: (context, state) => const ChatScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.eConsultation,
+        name: AppRoutes.eConsultation,
+        builder: (context, state) => const EConsultation(),
+      ),
+      GoRoute(
+        path: AppRoutes.appointment,
+        name: AppRoutes.appointment,
+        builder: (context, state) => const HomeAppointment(),
+      ),
+      GoRoute(
+        path: AppRoutes.appointment2,
+        name: AppRoutes.appointment2,
+        builder: (context, state) => const AppointmentScreen2(
+          doctorName: "sara",
+          specialty: "Neurosurgeon",
+          initials: "",
+          avatarColor: Colors.black54,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.appointment3,
+        name: AppRoutes.appointment3,
+        builder: (context, state) => const AppointmentScreen3(),
+      ),
+      GoRoute(
+        path: AppRoutes.watinglist,
+        name: AppRoutes.watinglist,
+        builder: (context, state) => const WaitingListScreen(
+          doctorName: "r",
+          specialty: "gg",
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        name: AppRoutes.search,
+        builder: (context, state) => const DoctorListScreen(),
+      ),
+     
+      GoRoute(
+        path: AppRoutes.createpassword,
+        name: AppRoutes.createpassword,
+        builder: (context, state) => const Createpassword(),
+      ),
+
+      GoRoute(
+  path: AppRoutes.address,
+  name: AppRoutes.address,
+  builder: (context, state) {
+    final extra = state.extra as Map<String, dynamic>? ?? {};
+    
+    return AddressPage(
+      selectedDate: extra['selectedDate'] ?? DateTime.now(),
+      selectedTime: extra['selectedTime'] ?? "11:00 AM",
+    );
+  },
+
+),
+
+ GoRoute(
+        path: AppRoutes.resultlab,
+        name: AppRoutes.resultlab,
+        builder: (context, state) => const ResultsPage(),
+      ),
+
+GoRoute(
+        path: AppRoutes.presciptions,
+        name: AppRoutes.presciptions,
+        builder: (context, state) => const PrescriptionsView(),
+      ),
+
+
+GoRoute(
+        path: AppRoutes.medicalHistory,
+        name: AppRoutes.medicalHistory,
+        builder: (context, state) => const PrescriptionsView(),
+      ),
+
+
+    ],
+  );
+
+
+
+
+}
