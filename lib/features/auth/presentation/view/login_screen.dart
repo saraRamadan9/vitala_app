@@ -5,7 +5,7 @@ import 'package:vitala_app/core/routing/app_routes.dart';
 import 'package:vitala_app/core/widgets/custom_back_button.dart';
 import 'package:vitala_app/core/widgets/custom_buttom.dart';
 import 'package:vitala_app/core/widgets/custom_text_field.dart';
-import 'package:vitala_app/features/auth/viewmodel/viewmodel_auth.dart';
+import 'package:vitala_app/features/auth/presentation/view_model/viewmodel_auth.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -21,7 +21,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // استلام الـ role من الـ extra
     receivedRole = GoRouterState.of(context).extra as String?;
     if (receivedRole != null) {
       vm.setRole(receivedRole!);
@@ -37,11 +36,13 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primarycolor,
+      backgroundColor: AppColors.secandarycolor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: const CustomBackButton(color: Colors.white),
+        leading: const CustomBackButton(
+          color: Color(0xff1D2190),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -57,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: AppColors.primarycolor,
                   ),
                 ),
 
@@ -65,6 +66,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 /// EMAIL
                 CustomTextField(
+                  labelColor: const Color(0xff1D2190),
+                  borderColor: AppColors.primarycolor,
+                  fillColor: const Color(0xffE4E8F2),
                   label: "Email Address",
                   hinttext: "Enter Your Email Address",
                   controller: vm.emailController,
@@ -75,7 +79,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 /// PASSWORD
                 CustomTextField(
+                  fillColor: const Color(0xffE4E8F2),
+                  borderColor: AppColors.primarycolor,
                   label: "Password",
+                  labelColor: const Color(0xff1D2190),
                   hinttext: "Enter Your Password",
                   ispassword: vm.isPasswordHidden,
                   controller: vm.passwordController,
@@ -90,7 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       vm.isPasswordHidden
                           ? Icons.visibility_off
                           : Icons.visibility,
-                      color: Colors.grey[700],
+                      color: Colors.black,
                     ),
                   ),
                 ),
@@ -102,12 +109,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () {
-                      GoRouter.of(context).pushNamed(AppRoutes.forgetpassword);
+                      GoRouter.of(context)
+                          .pushNamed(AppRoutes.forgetpassword);
                     },
                     child: const Text(
                       "Forgot Password?",
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.primarycolor,
                         decoration: TextDecoration.underline,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -118,36 +126,44 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 32),
 
+                /// LOGIN BUTTON
                 PrimaryButtonWidget(
+                  textcolor: Colors.white,
+                  buttonColor: const Color(0xff1D2190),
                   buttontext: "Log in",
                   onpress: () async {
                     bool success = await vm.login();
 
                     if (success && context.mounted) {
-                      String role = vm.userRole ?? receivedRole ?? "Patient";
+                      String role =
+                          vm.userRole ?? receivedRole ?? "Patient";
 
                       switch (role) {
                         case "Patient":
-                          GoRouter.of(context).pushReplacementNamed(AppRoutes.home);
+                          GoRouter.of(context)
+                              .pushReplacementNamed(AppRoutes.home);
                           break;
 
                         case "Doctor":
-                          GoRouter.of(context).pushReplacementNamed(AppRoutes.home);
-                          // .pushNamed(AppRoutes.doctor);
+                          GoRouter.of(context)
+                              .pushReplacementNamed(AppRoutes.home);
                           break;
 
                         case "Pharmacist":
-                          GoRouter.of(context).pushReplacementNamed(AppRoutes.pharmacy);
+                          GoRouter.of(context)
+                              .pushReplacementNamed(AppRoutes.pharmacy);
                           break;
 
                         case "Admin":
-                          GoRouter.of(context).pushReplacementNamed(AppRoutes.home);
-                          // .pushNamed(AppRoutes.admin);
+                          GoRouter.of(context)
+                              .pushReplacementNamed(AppRoutes.home);
                           break;
 
                         default:
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text("Unknown user role")),
+                            const SnackBar(
+                              content: Text("Unknown user role"),
+                            ),
                           );
                       }
                     }
@@ -156,48 +172,68 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 32),
 
+                /// DIVIDER
                 const Row(
                   children: [
                     Expanded(
-                      child: Divider(color: Colors.white70, thickness: 1),
+                      child: Divider(
+                        color: AppColors.primarycolor,
+                        thickness: 1,
+                      ),
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
                         "or sign up with",
-                        style: TextStyle(color: Colors.white70, fontSize: 14),
+                        style: TextStyle(
+                          color: AppColors.primarycolor,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                     Expanded(
-                      child: Divider(color: Colors.white70, thickness: 1),
+                      child: Divider(
+                        color: AppColors.primarycolor,
+                        thickness: 1,
+                      ),
                     ),
                   ],
                 ),
 
                 const SizedBox(height: 28),
 
+                /// GOOGLE BUTTON
                 TextButton(
                   onPressed: () {},
                   child: Image.asset('assets/google.png', width: 50),
                 ),
 
-                const SizedBox(height: 40),
+                const SizedBox(height: 30),
 
+                /// SIGN UP SECTION (FIXED)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text(
-                      "Don't have an Account? ",
-                      style: TextStyle(color: Colors.white70),
+                      "Don't have an Account?",
+                      style: TextStyle(color: AppColors.primarycolor),
                     ),
+
                     TextButton(
                       onPressed: () {
-                        GoRouter.of(context).pushNamed(AppRoutes.register);
+                        GoRouter.of(context)
+                            .pushNamed(AppRoutes.register);
                       },
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 0),
+                        tapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
+                      ),
                       child: const Text(
                         "sign up",
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.primarycolor,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

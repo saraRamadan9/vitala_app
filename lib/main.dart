@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
 import 'package:vitala_app/core/routing/router_generator.dart';
 
 void main() {
@@ -10,9 +11,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      routerConfig: RouterGenerator.mainRoutingInOurApp,
+    return Sizer(
+      builder: (context, orientation, deviceType) {
+        return MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          routerConfig: RouterGenerator.mainRoutingInOurApp,
+          // يمكنك إضافة theme لاحقاً
+          // theme: ThemeData(...),
+        );
+      },
     );
   }
 }
+
+
+

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vitala_app/core/constants/color.dart';
-import 'package:vitala_app/core/constants/style.dart';
 import 'package:vitala_app/core/routing/app_routes.dart';
 import 'package:vitala_app/core/widgets/custom_back_button.dart';
 import 'package:vitala_app/core/widgets/custom_buttom.dart';
 import 'package:vitala_app/core/widgets/custom_text_field.dart';
-import 'package:vitala_app/features/auth/viewmodel/viewmodel_auth.dart';
+import 'package:vitala_app/features/auth/presentation/view_model/viewmodel_auth.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -24,7 +23,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // استلام الـ role من الـ extra
     role = GoRouterState.of(context).extra as String?;
   }
 
@@ -37,12 +35,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primarycolor,
+      backgroundColor: AppColors.secandarycolor,
+
       appBar: AppBar(
-        backgroundColor: AppColors.primarycolor,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: const CustomBackButton(color: Colors.white),
+        leading: const CustomBackButton(color: Color(0xff1D2190)),
       ),
+
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -50,22 +50,29 @@ class _RegisterScreenState extends State<RegisterScreen> {
             key: vm.formKey,
             child: Column(
               children: [
-                const SizedBox(height: 10),
+                const SizedBox(height: 20),
 
-                /// TITLE
+                /// TITLE (كما هو)
                 Text(
                   "Sign Up as ${role ?? ""}",
-                  style: AppStyle.bluecolor,
+                  style: const TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primarycolor,
+                  ),
                 ),
 
                 const SizedBox(height: 40),
 
-                /// EMAIL
+                /// EMAIL (كما هو)
                 CustomTextField(
-                  label: "Email",
+                  label: "Email Address",
                   hinttext: "Enter Your Email Address",
                   controller: vm.emailController,
                   validator: vm.validateEmail,
+                  labelColor: const Color(0xff1D2190),
+                  fillColor: const Color(0xffE4E8F2),
+                  borderColor: AppColors.primarycolor,
                 ),
 
                 const SizedBox(height: 20),
@@ -77,6 +84,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ispassword: vm.isPasswordHidden,
                   controller: vm.passwordController,
                   validator: vm.validatePassword,
+                  labelColor: const Color(0xff1D2190),
+                  fillColor: const Color(0xffE4E8F2),
+                  borderColor: AppColors.primarycolor,
                   suffixIcon: IconButton(
                     onPressed: () {
                       setState(() {
@@ -101,6 +111,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ispassword: vm.isConfirmPasswordHidden,
                   controller: vm.confirmPasswordController,
                   validator: vm.validateConfirmPassword,
+                  labelColor: const Color(0xff1D2190),
+                  fillColor: const Color(0xffE4E8F2),
+                  borderColor: AppColors.primarycolor,
                   suffixIcon: IconButton(
                     onPressed: () {
                       setState(() {
@@ -118,8 +131,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 25),
 
-                /// TERMS
+                /// TERMS (زي ما هو)
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Checkbox(
                       value: isTermsAccepted,
@@ -128,13 +142,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           isTermsAccepted = value ?? false;
                         });
                       },
-                      activeColor: Colors.green,
-                      checkColor: Colors.white,
+                      activeColor: const Color(0xff1D2190),
                     ),
-                    const Expanded(
-                      child: Text(
-                        "I agree to Privacy Policy & Terms",
-                        style: TextStyle(color: Colors.white),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          context.pushNamed(AppRoutes.privacyPolicy);
+                        },
+                        child: const Text(
+                          "I agree to Privacy Policy & Terms",
+                          style: TextStyle(
+                            color: Color(0xff1D2190),
+                            fontSize: 14,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -142,9 +163,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 20),
 
-                /// BUTTON
+                /// 🔥 SIGN UP (FIXED NAVIGATION ONLY)
                 PrimaryButtonWidget(
                   buttontext: "Sign up",
+                  buttonColor: const Color(0xff1D2190),
+                  textcolor: Colors.white,
                   onpress: () async {
                     if (!isTermsAccepted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -158,12 +181,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     bool success = await vm.register();
 
                     if (success && context.mounted) {
-                      // حفظ الـ role في ViewModel
                       vm.setRole(role ?? "");
-                      
-                      // الانتقال إلى Login مع تمرير الـ role
-                      context.pushReplacementNamed(
-                        AppRoutes.login,
+
+                      /// ✅ FIX ONLY: go to OTP instead of login
+                      context.pushNamed(
+                        AppRoutes.verify,
                         extra: role,
                       );
                     }
@@ -172,13 +194,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 15),
 
-                /// LOGIN
+                /// LOGIN (زي ما هو)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text(
-                      "Already have an account?",
-                      style: TextStyle(color: Colors.white),
+                      "Already have an account? ",
+                      style: TextStyle(color: AppColors.primarycolor),
                     ),
                     TextButton(
                       onPressed: () {
@@ -187,7 +209,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       child: const Text(
                         "Login",
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.primarycolor,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -197,24 +219,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 20),
 
-                /// DIVIDER
+                /// DIVIDER (زي ما هو)
                 const Row(
                   children: [
-                    Expanded(child: Divider(color: Colors.white)),
+                    Expanded(child: Divider(color: AppColors.primarycolor)),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 10),
                       child: Text(
                         "OR sign up with",
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(color: AppColors.primarycolor),
                       ),
                     ),
-                    Expanded(child: Divider(color: Colors.white)),
+                    Expanded(child: Divider(color: AppColors.primarycolor)),
                   ],
                 ),
 
                 const SizedBox(height: 20),
 
-                /// GOOGLE
                 InkWell(
                   onTap: () {},
                   child: Image.asset("assets/google.png", width: 50),

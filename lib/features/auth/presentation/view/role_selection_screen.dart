@@ -42,10 +42,7 @@ class RoleSelectionScreen extends StatelessWidget {
   ];
 
   void goToRegister(BuildContext context, RoleModel role) {
-    context.pushNamed(
-      AppRoutes.register,
-      extra: role.title,
-    );
+    context.pushNamed(AppRoutes.register, extra: role.title);
   }
 
   Widget buildCard(RoleModel role, BuildContext context) {
@@ -57,23 +54,34 @@ class RoleSelectionScreen extends StatelessWidget {
           margin: const EdgeInsets.all(8),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.primarycolor,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset(role.image, height: 65),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Image.asset(role.image, height: 40, width: 40),
+              ),
               const SizedBox(height: 10),
               Text(
                 role.title,
                 style: TextStyle(
-                  color: AppColors.primarycolor,
+                  color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 5),
-              Text(role.subtitle, textAlign: TextAlign.center),
+              Text(
+                role.subtitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white),
+              ),
             ],
           ),
         ),
@@ -82,22 +90,32 @@ class RoleSelectionScreen extends StatelessWidget {
   }
 
   Widget row(List<RoleModel> items, BuildContext context) {
-    return Row(
-      children: items.map((e) => buildCard(e, context)).toList(),
-    );
+    return Row(children: items.map((e) => buildCard(e, context)).toList());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primarycolor,
+      backgroundColor: AppColors.secandarycolor,
       body: SafeArea(
         child: Column(
           children: [
             const SizedBox(height: 30),
-            const Text("Vitala", style: TextStyle(color: Colors.white, fontSize: 20)),
+            const Text(
+              "Vitala",
+              style: TextStyle(color: AppColors.primarycolor, fontSize: 18),
+            ),
             const SizedBox(height: 10),
-            const Text("Welcome", style: TextStyle(color: Colors.blue)),
+            const Text(
+              "Welcome",
+              style: TextStyle(color: AppColors.primarycolor, fontSize: 36,fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 5),
+
+            const Text(
+              "Select your role to continue",
+              style: TextStyle(color: AppColors.primarycolor, fontSize: 20,),
+            ),
             const SizedBox(height: 40),
 
             row([roles[0], roles[1]], context),

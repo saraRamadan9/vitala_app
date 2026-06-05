@@ -4,9 +4,8 @@ import 'package:vitala_app/core/constants/color.dart';
 import 'package:vitala_app/core/constants/style.dart';
 import 'package:vitala_app/core/routing/app_routes.dart';
 import 'package:vitala_app/core/widgets/custom_back_button.dart';
-import 'package:vitala_app/core/widgets/custom_buttom.dart';
 import 'package:vitala_app/core/widgets/custom_text_field.dart';
-import 'package:vitala_app/features/auth/viewmodel/resetpassword.dart';
+import 'package:vitala_app/features/auth/presentation/view_model/resetpassword.dart';
 
 class Createpassword extends StatefulWidget {
   const Createpassword({super.key});
@@ -27,118 +26,159 @@ class _CreatepasswordState extends State<Createpassword> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primarycolor,
+      backgroundColor: const Color(0xffF6F7FB),
+
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: const CustomBackButton(color: Colors.white),
+        leading: const CustomBackButton(color: AppColors.primarycolor),
       ),
+
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Form(
-            key: vm.formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const SizedBox(height: 20),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          child: Column(
+            children: [
 
-                
-                SizedBox(
-                  height: 120,
-                  child: Image.asset("assets/phone.png", fit: BoxFit.contain),
-                ),
+              const SizedBox(height: 10),
 
-                const SizedBox(height: 20),
-
-                Text(
-                  'Create New Password',
-                  style: AppStyle.bluecolor.copyWith(fontSize: 32),
-                ),
-
-                const SizedBox(height: 30),
-
-                CustomTextField(
-                  label: 'New Password',
-                  hinttext: "Enter new Password",
-                  controller: vm.passwordController,
-                  validator: vm.validatePassword,
-                  ispassword: vm.isPasswordHidden,
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        vm.togglePasswordVisibility();
-                      });
-                    },
-                    icon: Icon(
-                      vm.isPasswordHidden
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                      color: Colors.grey,
-                    ),
+              // IMAGE
+              Center(
+                child: SizedBox(
+                  height: 140,
+                  child: Image.asset(
+                    "assets/phone.png",
+                    fit: BoxFit.contain,
                   ),
                 ),
+              ),
 
-                const SizedBox(height: 16),
+              const SizedBox(height: 25),
 
-                CustomTextField(
-                  label: 'Confirm Password',
-                  hinttext: "Re-enter new password",
-                  controller: vm.confirmPasswordController,
-                  validator: vm.validateConfirmPassword,
-                  ispassword: vm.isConfirmPasswordHidden,
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        vm.toggleConfirmPasswordVisibility();
-                      });
-                    },
-                    icon: Icon(
-                      vm.isConfirmPasswordHidden
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                      color: Colors.grey,
-                    ),
-                  ),
+              Text(
+                'Create New Password',
+                textAlign: TextAlign.center,
+                style: AppStyle.bluecolor.copyWith(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
                 ),
+              ),
 
-                const Spacer(),
+              const SizedBox(height: 40),
 
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: PrimaryButtonWidget(
-                    buttontext: "Confirm Password",
-                    onpress: () async {
-                      bool success = await vm.resetPassword();
+              // PASSWORD FIELDS (Styled)
+              Form(
+                key: vm.formKey,
+                child: Column(
+                  children: [
 
-                      if (success && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text("Password updated successfully"),
+                    CustomTextField(
+                      label: 'New Password',
+                      hinttext: "Enter new Password",
+                      controller: vm.passwordController,
+                      validator: vm.validatePassword,
+                      ispassword: vm.isPasswordHidden,
+                      fillColor: Colors.white,
+                      borderColor: Colors.grey.shade300,
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          setState(() {
+                            vm.togglePasswordVisibility();
+                          });
+                        },
+                        icon: Icon(
+                          vm.isPasswordHidden
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                          color: AppColors.primarycolor,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    CustomTextField(
+                      label: 'Confirm Password',
+                      hinttext: "Re-enter new password",
+                      controller: vm.confirmPasswordController,
+                      validator: vm.validateConfirmPassword,
+                      ispassword: vm.isConfirmPasswordHidden,
+                      fillColor: Colors.white,
+                      borderColor: Colors.grey.shade300,
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          setState(() {
+                            vm.toggleConfirmPasswordVisibility();
+                          });
+                        },
+                        icon: Icon(
+                          vm.isConfirmPasswordHidden
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                          color: AppColors.primarycolor,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 40),
+
+                    // CONFIRM BUTTON (PRIMARY)
+                    SizedBox(
+                      width: double.infinity,
+                      height: 56,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primarycolor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                        );
-                      }
-                    },
-                  ),
+                        ),
+                        onPressed: () async {
+                          bool success = await vm.resetPassword();
+
+                          if (success && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Password updated successfully"),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          }
+                        },
+                        child: const Text(
+                          "Confirm Password",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // LOGOUT TEXT BUTTON
+                    TextButton(
+                      onPressed: () {
+                        GoRouter.of(context)
+                            .pushNamed(AppRoutes.login);
+                      },
+                      child: const Text(
+                        "Logout",
+                        style: TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+                  ],
                 ),
-
-                const SizedBox(height: 12),
-
-                TextButton(
-                  onPressed: () {
-                  GoRouter.of(context).pushNamed(AppRoutes.login);
-
-                  },
-                  child: const Text(
-                    "← Back to Login",
-                    style: TextStyle(color: Colors.white, fontSize: 14),
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

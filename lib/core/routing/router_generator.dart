@@ -1,32 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:vitala_app/core/routing/app_routes.dart';
-import 'package:vitala_app/features/Appointment/view/appointment2.dart';
-import 'package:vitala_app/features/Appointment/view/appointment3.dart';
-import 'package:vitala_app/features/Appointment/view/home_appointment.dart';
-import 'package:vitala_app/features/Appointment/view/search.dart';
-import 'package:vitala_app/features/Appointment/view/wating_list.dart';
+import 'package:vitala_app/features/auth/presentation/view/PrivacyPolicy%20Screen.dart';
+import 'package:vitala_app/features/patient/Appointment/view/appointment2.dart';
+import 'package:vitala_app/features/patient/Appointment/view/appointment3.dart';
+import 'package:vitala_app/features/patient/Appointment/view/home_appointment.dart';
+import 'package:vitala_app/features/patient/Appointment/view/search.dart';
+import 'package:vitala_app/features/patient/Appointment/view/wating_list.dart';
 import 'package:vitala_app/features/auth/presentation/view/createpassword.dart';
 import 'package:vitala_app/features/auth/presentation/view/login_screen.dart';
 import 'package:vitala_app/features/auth/presentation/view/register_screen.dart';
 import 'package:vitala_app/features/auth/presentation/view/role_selection_screen.dart';
-import 'package:vitala_app/features/auth/presentation/view/verify_screen.dart';
-import 'package:vitala_app/features/chatbot/presentation/chat_screen.dart';
-import 'package:vitala_app/features/e-consultation/view/eConsultation.dart';
-import 'package:vitala_app/features/home/presentation/view/HomeScreen.dart';
-import 'package:vitala_app/features/labs/view/addresspage.dart';
-import 'package:vitala_app/features/labs/view/book_lab.dart';
-import 'package:vitala_app/features/labs/view/home_labs.dart';
-import 'package:vitala_app/features/labs/view/resultpage.dart';
-import 'package:vitala_app/features/labs/view/test_details.dart';
-import 'package:vitala_app/features/onboarding/presentation/view/onboarding_screens.dart';
-import 'package:vitala_app/features/pharmacy/presentation/view/pharmacyhome.dart';
-import 'package:vitala_app/features/pharmacy/presentation/view/widgets/popular_categories.dart';
-import 'package:vitala_app/features/pharmacy/presentation/view/widgets/product_section.dart';
-import 'package:vitala_app/features/prescriptions/view/prescriptions_view.dart';
-import 'package:vitala_app/features/profile/presentation/view/profile.dart';
-import 'package:vitala_app/features/splash/presentation/view/forgetpassword.dart';
-import 'package:vitala_app/features/splash/presentation/view/splash_screen.dart';
+import 'package:vitala_app/features/auth/presentation/view/verifyotp_screen.dart';
+import 'package:vitala_app/features/patient/chatbot/presentation/chat_screen.dart';
+import 'package:vitala_app/features/patient/e-consultation/view/eConsultation.dart';
+import 'package:vitala_app/features/patient/home/presentation/view/homeScreen.dart';
+import 'package:vitala_app/features/patient/labs/view/addresspage.dart';
+import 'package:vitala_app/features/patient/labs/view/book_lab.dart';
+import 'package:vitala_app/features/patient/labs/view/home_labs.dart';
+import 'package:vitala_app/features/patient/labs/view/resultpage.dart';
+import 'package:vitala_app/features/patient/labs/view/test_details.dart';
+import 'package:vitala_app/features/patient/medicalhistory/view/medical_history_home.dart';
+import 'package:vitala_app/features/patient/onboarding/presentation/view/onboarding_screens.dart';
+import 'package:vitala_app/features/patient/pharmacy/presentation/view/pharmacyhome.dart';
+import 'package:vitala_app/features/patient/pharmacy/presentation/view/widgets/popular_categories.dart';
+import 'package:vitala_app/features/patient/pharmacy/presentation/view/widgets/product_details_screen.dart';
+import 'package:vitala_app/features/patient/pharmacy/presentation/view/widgets/product_section.dart';
+import 'package:vitala_app/features/patient/pharmacy/presentation/view/widgets/request_medicine.dart';
+import 'package:vitala_app/features/patient/prescriptions/view/prescriptions_view.dart';
+import 'package:vitala_app/features/patient/profile/presentation/view/profile.dart';
+import 'package:vitala_app/features/auth/presentation/view/forgetpassword.dart';
+import 'package:vitala_app/features/patient/splash/presentation/view/splash_screen.dart';
 import 'dart:io';
 
 class RouterGenerator {
@@ -203,8 +207,51 @@ GoRoute(
 GoRoute(
         path: AppRoutes.medicalHistory,
         name: AppRoutes.medicalHistory,
-        builder: (context, state) => const PrescriptionsView(),
+        builder: (context, state) => const MedicalHistoryHomeView(),
       ),
+
+GoRoute(
+        path: AppRoutes.privacyPolicy,
+        name: AppRoutes.privacyPolicy,
+        builder: (context, state) => const PrivacyPolicyScreen(),
+      ),
+
+// GoRoute(
+//         path: AppRoutes.reward,
+//         name: AppRoutes.reward,
+//         builder: (context, state) => const rewa(),
+//       ),
+
+
+GoRoute(
+        path: AppRoutes.requestmedicine,
+        name: AppRoutes.requestmedicine,
+        builder: (context, state) => const RequestMedicineScreen(),
+      ),
+
+
+GoRoute(
+      path: AppRoutes.productDetails,
+  name: AppRoutes.productDetails,
+  builder: (context, state) {
+    final data = state.extra as Map<String, dynamic>?;
+
+    if (data == null) {
+      return const Scaffold(
+        body: Center(child: Text("No product data")),
+      );
+    }
+
+    return ProductDetailsScreen(
+      imageUrl: data['imageUrl'] ?? '',
+      productName: data['productName'] ?? '',
+      productSubtitle: data['productSubtitle'] ?? '',
+      price: data['price'] ?? '0.00 EGP',
+      rating: (data['rating'] as num?)?.toDouble() ?? 4.8,
+    );
+  },
+),
+
 
 
     ],

@@ -4,6 +4,7 @@ class AppRoutes {
   static const String splash = '/splash';
   static const String onboarding = '/onboarding';
   static const String register = '/register';
+    static const String privacyPolicy = '/privacyplicy';
   static const String login = '/login';
   static const String selectionscreen = '/selection_screen';
   static const String verify = '/verify';
@@ -28,4 +29,14 @@ class AppRoutes {
   static const String categories = '/categories';
   static const String productsection = '/ProductSection';
   static const String createpassword = '/createpassword';
+    static const String docotrhome = '/doctorhome'; 
+    static const String reward = '/reward';  
+      static const String requestmedicine= '/requestmedicine';  
+      static const String  productDetails= '/productDetails';  
+
+     
+
+
+                        
+
 }
