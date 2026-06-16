@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:sizer/sizer.dart';
 import 'package:vitala_app/core/routing/router_generator.dart';
 
-void main() {
+import 'package:vitala_app/core/notifications/notification_service.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp();
+
+  await NotificationService.initialize();
+
   runApp(const MyApp());
 }
 
@@ -16,13 +25,8 @@ class MyApp extends StatelessWidget {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
           routerConfig: RouterGenerator.mainRoutingInOurApp,
-          // يمكنك إضافة theme لاحقاً
-          // theme: ThemeData(...),
         );
       },
     );
   }
 }
-
-
-

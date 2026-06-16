@@ -80,16 +80,7 @@ class ShippingAddressController {
 
   Future<void> saveAddress(BuildContext context) async {
     if (formKey.currentState?.validate() != true) return;
-
-  
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Address saved successfully!'),
-        backgroundColor: Colors.green,
-      ),
-    );
-    context.pop();
+    // Navigation to orderConfirmation is handled by the view after this returns.
   }
 
   void goBack(BuildContext context) => context.pop();

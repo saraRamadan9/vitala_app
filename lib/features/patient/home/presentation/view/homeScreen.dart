@@ -6,8 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:vitala_app/core/constants/color.dart';
 import 'package:vitala_app/core/routing/app_routes.dart';
 import 'package:vitala_app/core/widgets/custom_bottom_nav.dart';
-import 'package:vitala_app/features/patient/home/presentation/view/controller/home_controller.dart';
+import 'package:vitala_app/features/patient/home/controller/home_controller.dart';
 import 'package:vitala_app/features/patient/profile/controller/profile_controller.dart';
+import 'package:vitala_app/features/patient/wallet/services/wallet_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -51,13 +52,10 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // ── Top Header ────────────────────────────────────────────
             Container(
               padding: const EdgeInsets.only(
-                top: 50,
-                left: 16,
-                right: 16,
-                bottom: 20,
-              ),
+                  top: 50, left: 16, right: 16, bottom: 20),
               decoration: BoxDecoration(
                 color: AppColors.primarycolor,
                 borderRadius: const BorderRadius.only(
@@ -69,18 +67,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Row(
                     children: [
-                      // Profile Image - Listening to changes
                       GestureDetector(
                         onTap: _openProfile,
                         child: ValueListenableBuilder<File?>(
-                          valueListenable: ProfileController().profileImageNotifier,
+                          valueListenable:
+                              ProfileController().profileImageNotifier,
                           builder: (context, image, _) {
                             return CircleAvatar(
                               radius: 24,
                               backgroundColor: Colors.white,
                               backgroundImage: image != null
                                   ? FileImage(image)
-                                  : const AssetImage("assets/person.png") as ImageProvider,
+                                  : const AssetImage("assets/person.png")
+                                      as ImageProvider,
                             );
                           },
                         ),
@@ -101,30 +100,47 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ),
                             ),
-                            Row(
-                              children: [
-                                const Icon(Icons.location_on,
-                                    color: Colors.white70, size: 16),
-                                const SizedBox(width: 4),
-                                ValueListenableBuilder<String>(
-                                  valueListenable: _controller.location,
-                                  builder: (context, loc, _) => Text(
-                                    loc,
-                                    style: const TextStyle(
-                                        color: Colors.white70, fontSize: 14),
-                                  ),
-                                ),
-                              ],
-                            ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.notifications_none,
-                          color: Colors.white, size: 28),
+                      //  Wallet balance chip in header
+                      GestureDetector(
+                        onTap: () => context.pushNamed(AppRoutes.WalletScreen),
+                        child: StreamBuilder<double>(
+                          stream: WalletService.balanceStream,
+                          builder: (context, snap) {
+                            final balance = snap.data ?? 0.0;
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.18),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                    color: Colors.white30, width: 1),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.account_balance_wallet,
+                                      color: Colors.white, size: 16),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    "${balance.toStringAsFixed(0)} EGP",
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
@@ -148,7 +164,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(30),
                         ),
-                        child: Icon(Icons.tune, color: AppColors.primarycolor),
+                        child: Icon(Icons.tune,
+                            color: AppColors.primarycolor),
                       ),
                     ],
                   ),
@@ -158,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 20),
 
-          
+            // ── Medical Checks Banner ─────────────────────────────────
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
@@ -200,6 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 20),
 
+            // ── Top Specialists ───────────────────────────────────────
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
@@ -207,7 +225,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: const [
                   Text(
                     "Top Specialists",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   Text(
                     "See all",
@@ -225,12 +244,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 valueListenable: _controller.isLoading,
                 builder: (context, isLoading, _) {
                   if (isLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(
+                        child: CircularProgressIndicator());
                   }
                   return GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
                       crossAxisSpacing: 12,
                       mainAxisSpacing: 20,
@@ -240,7 +261,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemBuilder: (context, index) {
                       final item = _controller.specialists[index];
                       return GestureDetector(
-                        onTap: () => _navigateToSpecialist(item["title"]),
+                        onTap: () =>
+                            _navigateToSpecialist(item["title"]),
                         child: Column(
                           children: [
                             Container(
@@ -248,12 +270,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               height: 78,
                               decoration: BoxDecoration(
                                 color: AppColors.primarycolor,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius:
+                                    BorderRadius.circular(20),
                               ),
                               child: Image.asset(item["image"]),
                             ),
                             const SizedBox(height: 10),
-                            Text(item["title"], textAlign: TextAlign.center),
+                            Text(item["title"],
+                                textAlign: TextAlign.center),
                           ],
                         ),
                       );

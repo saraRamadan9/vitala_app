@@ -47,9 +47,14 @@ class ProfileController {
   void goToMedicalHistory(BuildContext context) =>
       context.push(AppRoutes.medicalHistory);
   void goToAppointments(BuildContext context) =>
-      context.go('/appointment');
-  void goToOrders(BuildContext context) => context.go('/orders');
+      context.go('/appointment3');
+
+
+
+  void goToOrders(BuildContext context) => context.go('/cardview');
+
   void goToPrescription(BuildContext context) =>
       context.go(AppRoutes.presciptions);
-  void goToWallet(BuildContext context) => context.go('/wallet');
+  void goToWallet(BuildContext context) => context.go('/WalletScreen');
+
 }

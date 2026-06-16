@@ -5,7 +5,7 @@ import 'package:vitala_app/core/constants/color.dart';
 import 'package:vitala_app/core/routing/app_routes.dart';
 import 'package:vitala_app/core/widgets/custom_back_button.dart';
 import 'package:vitala_app/core/widgets/custom_buttom.dart';
-import 'package:vitala_app/features/auth/presentation/view_model/verify_view_model.dart';
+import 'package:vitala_app/features/auth/presentation/controller/verify_view_model.dart';
 
 class VerifyScreen extends StatefulWidget {
   const VerifyScreen({super.key});

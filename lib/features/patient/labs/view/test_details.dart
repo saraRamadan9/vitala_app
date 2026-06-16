@@ -24,7 +24,7 @@ class TestDetailsPage extends StatelessWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.black, size: 20),
           onPressed: () {
-            
+            Navigator.pop(context);
           }
         ),
       ),
@@ -112,7 +112,11 @@ class TestDetailsPage extends StatelessWidget {
                   ),
                 ),
                 onPressed: () {
-                  GoRouter.of(context).pushNamed(AppRoutes.booklab);
+                  // Forward the test price so it reaches the payment step.
+                  GoRouter.of(context).pushNamed(
+                    AppRoutes.booklab,
+                    extra: {'price': price},
+                  );
                 },
                 child: const Text(
                   "Book This Test",

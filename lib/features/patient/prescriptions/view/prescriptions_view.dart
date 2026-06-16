@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../controller/prescriptions_controller.dart';
 
@@ -12,6 +13,7 @@ class PrescriptionsView extends StatefulWidget {
 class _PrescriptionsViewState extends State<PrescriptionsView> {
   final PrescriptionsController controller = PrescriptionsController();
   final TextEditingController _searchController = TextEditingController();
+
   List<PrescriptionModel> _filteredPrescriptions = [];
 
   @override
@@ -23,6 +25,7 @@ class _PrescriptionsViewState extends State<PrescriptionsView> {
 
   void _filterPrescriptions() {
     final query = _searchController.text.toLowerCase();
+
     setState(() {
       _filteredPrescriptions = controller.prescriptions
           .where((p) =>
@@ -43,18 +46,34 @@ class _PrescriptionsViewState extends State<PrescriptionsView> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () => Navigator.pop(context),
-        ),
-        // ADD: QR Scan button in app bar
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.qr_code_scanner),
-            tooltip: "Scan QR",
-            onPressed: () => controller.openQrScanner(context),
+        leading: GestureDetector(
+          onTap: () {
+            if (GoRouter.of(context).canPop()) {
+              GoRouter.of(context).pop();
+            } else {
+              GoRouter.of(context).go('/home');
+            }
+          },
+          child: Container(
+            margin: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0F4FF),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.west_rounded,
+              color: Color(0xFF1E2A8C),
+              size: 18,
+            ),
           ),
-        ],
+        ),
+        title: const Text(
+          "Prescriptions",
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF1A1A2E),
+          ),
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -73,6 +92,7 @@ class _PrescriptionsViewState extends State<PrescriptionsView> {
                 fillColor: Colors.grey[100],
               ),
             ),
+
             const SizedBox(height: 16),
 
             Container(
@@ -107,6 +127,7 @@ class _PrescriptionsViewState extends State<PrescriptionsView> {
             ),
 
             const SizedBox(height: 20),
+
             const Align(
               alignment: Alignment.centerLeft,
               child: Text(
@@ -117,6 +138,7 @@ class _PrescriptionsViewState extends State<PrescriptionsView> {
                 ),
               ),
             ),
+
             const SizedBox(height: 12),
 
             Expanded(
@@ -133,14 +155,6 @@ class _PrescriptionsViewState extends State<PrescriptionsView> {
             ),
           ],
         ),
-      ),
-
-      // ADD: Floating Scan Button
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => controller.openQrScanner(context),
-        icon: const Icon(Icons.qr_code_scanner),
-        label: const Text("Scan QR"),
-        backgroundColor: Colors.blue,
       ),
     );
   }
@@ -163,7 +177,6 @@ class _PrescriptionsViewState extends State<PrescriptionsView> {
       ),
       child: Row(
         children: [
-          // PDF Icon
           Container(
             width: 50,
             height: 50,
@@ -171,11 +184,15 @@ class _PrescriptionsViewState extends State<PrescriptionsView> {
               color: Colors.red.shade50,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(Icons.picture_as_pdf, color: Colors.red, size: 28),
+            child: const Icon(
+              Icons.picture_as_pdf,
+              color: Colors.red,
+              size: 28,
+            ),
           ),
+
           const SizedBox(width: 12),
 
-          // QR Code - tappable to open PDF
           GestureDetector(
             onTap: () => controller.openPdf(context, pres),
             child: Container(
@@ -186,7 +203,6 @@ class _PrescriptionsViewState extends State<PrescriptionsView> {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: QrImageView(
-                // FIX: QR data is now the PDF URL
                 data: pres.qrData,
                 size: 48,
                 foregroundColor: Colors.black,
@@ -209,7 +225,10 @@ class _PrescriptionsViewState extends State<PrescriptionsView> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(pres.doctorName, style: TextStyle(color: Colors.grey[700])),
+                Text(
+                  pres.doctorName,
+                  style: TextStyle(color: Colors.grey[700]),
+                ),
                 Text(
                   pres.date,
                   style: TextStyle(color: Colors.grey[600], fontSize: 13),
@@ -218,10 +237,8 @@ class _PrescriptionsViewState extends State<PrescriptionsView> {
             ),
           ),
 
-          // Open PDF button
           IconButton(
             icon: const Icon(Icons.open_in_new_rounded, color: Colors.blue),
-            tooltip: "Open PDF",
             onPressed: () => controller.openPdf(context, pres),
           ),
         ],

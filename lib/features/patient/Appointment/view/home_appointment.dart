@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:vitala_app/core/constants/color.dart';
-import 'package:vitala_app/core/routing/app_routes.dart';
 import 'package:vitala_app/core/widgets/custom_back_button.dart';
+import 'package:vitala_app/features/patient/Appointment/view/appointment2.dart';
+import 'package:vitala_app/features/patient/Appointment/view/search.dart';
 
 class HomeAppointment extends StatefulWidget {
   const HomeAppointment({super.key});
@@ -14,14 +14,9 @@ class HomeAppointment extends StatefulWidget {
 class _HomeAppointmentState extends State<HomeAppointment> {
   bool showAllCategories = false;
   bool showAllDoctors = false;
-  String selectedCategory = "All";
+  String selectedCategory = "";
 
   final List<Map<String, dynamic>> categories = [
-    {
-      "name": "All",
-      "icon": Icons.apps_rounded,
-      "color": const Color(0xFF1E2A8C),
-    },
     {
       "name": "Pediatrician",
       "icon": Icons.child_care,
@@ -64,6 +59,7 @@ class _HomeAppointmentState extends State<HomeAppointment> {
       "color": const Color(0xFFE3F0FF),
       "avatarColor": const Color(0xFF1E2A8C),
       "initials": "NW",
+      "imageUrl": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=300&h=300&fit=crop&q=80",
     },
     {
       "name": "Dr. Michael Shahata",
@@ -74,6 +70,7 @@ class _HomeAppointmentState extends State<HomeAppointment> {
       "color": const Color(0xFFE8F5E9),
       "avatarColor": const Color(0xFF2E7D32),
       "initials": "MS",
+      "imageUrl": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=300&h=300&fit=crop&q=80",
     },
     {
       "name": "Dr. Sara Ahmed",
@@ -84,6 +81,7 @@ class _HomeAppointmentState extends State<HomeAppointment> {
       "color": const Color(0xFFF3E5F5),
       "avatarColor": const Color(0xFF7B1FA2),
       "initials": "SA",
+      "imageUrl": "https://png.pngtree.com/png-vector/20250415/ourmid/pngtree-female-doctor-portrait-in-white-png-image_15971053.png",
     },
     {
       "name": "Dr. Ali Hassan",
@@ -94,6 +92,7 @@ class _HomeAppointmentState extends State<HomeAppointment> {
       "color": const Color(0xFFFFF8E1),
       "avatarColor": const Color(0xFFF57F17),
       "initials": "AH",
+      "imageUrl": "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=300&h=300&fit=crop&q=80",
     },
     {
       "name": "Dr. Mona Tarek",
@@ -104,6 +103,7 @@ class _HomeAppointmentState extends State<HomeAppointment> {
       "color": const Color(0xFFFFE4EC),
       "avatarColor": const Color(0xFFC62828),
       "initials": "MT",
+      "imageUrl": "https://images.unsplash.com/photo-1614608682850-e0d6ed316d47?w=300&h=300&fit=crop&q=80",
     },
     {
       "name": "Dr. Karim Nasser",
@@ -114,28 +114,82 @@ class _HomeAppointmentState extends State<HomeAppointment> {
       "color": const Color(0xFFE0F7FA),
       "avatarColor": const Color(0xFF00695C),
       "initials": "KN",
+      "imageUrl": "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=300&h=300&fit=crop&q=80",
     },
   ];
 
   List<Map<String, dynamic>> get filteredDoctors {
-    if (selectedCategory == "All") return doctors;
+    if (selectedCategory.isEmpty) return doctors;
     return doctors.where((d) => d["specialty"] == selectedCategory).toList();
   }
 
   void _goToAppointment(Map<String, dynamic> doc) {
-    GoRouter.of(context).push(AppRoutes.appointment2);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AppointmentScreen2(
+          doctorName: doc["name"],
+          specialty: doc["specialty"],
+          initials: doc["initials"],
+          avatarColor: doc["avatarColor"],
+          imageUrl: doc["imageUrl"],
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(""),
-        actions: [],
-        backgroundColor: Colors.white,
-        leading: CustomBackButton(color: AppColors.primarycolor),
+        backgroundColor: const Color(0xFFF0F4FF),
+        elevation: 0,
+        leading: IconButton(
+  icon: const Icon(Icons.arrow_back),
+  onPressed: () {
+    if (context.canPop()) {
+      context.pop(); // يرجع خطوة لورا
+    } else {
+      context.go('/home'); // fallback لو مفيش stack يرجع
+    }
+  },
+),
+        title: RichText(
+          text: const TextSpan(
+            children: [
+              TextSpan(
+                text: "Find Your\n",
+                style: TextStyle(
+                  fontSize: 18,
+                  color: Color(0xFF444466),
+                ),
+              ),
+              TextSpan(
+                text: "Specialist",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1E2A8C),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => DoctorListScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF0F4FF),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -162,90 +216,28 @@ class _HomeAppointmentState extends State<HomeAppointment> {
     );
   }
 
-  // HEADER
   Widget _buildHeader() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            Text(
-              "Find Your",
-              style: TextStyle(
-                fontSize: 24,
-                color: Color(0xFF444466),
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-            Text(
-              "Specialist",
-              style: TextStyle(
-                fontSize: 26,
-                color: Color(0xFF1E2A8C),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.search),
-              onPressed: () {
-                GoRouter.of(context).push(AppRoutes.search);
-              },
-            ),
-
-            const SizedBox(width: 8),
-            _iconButton(Icons.more_vert_rounded),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _iconButton(IconData icon) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Icon(icon, color: const Color(0xFF1E2A8C), size: 20),
-    );
-  }
-
-  //  BANNER SCROLL
-  Widget _buildBannerScroll() {
-    return SizedBox(
-      height: 160,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
+    return Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _doctorBanner(
-            title: "Looking For Your Desire Specialist Doctor?",
-            name: "Dr. Ibrahim Ahmed",
-            subtitle: "Heart specialist • Good Health Clinic",
-          ),
-          const SizedBox(width: 12),
-          _doctorBanner(
-            title: "Book Appointment With Top Rated Doctors",
-            name: "Dr. Mona Kamal",
-            subtitle: "Pediatrician • Cairo Medical Center",
-            bgColor: const Color(0xFF1E2A8C),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [],
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildBannerScroll() {
+    return _doctorBanner(
+      title: "Looking For Your Desire Specialist Doctor?",
+      name: "Dr. Ibrahim Ahmed",
+      subtitle: "Heart specialist • Good Health Clinic",
     );
   }
 
@@ -307,7 +299,6 @@ class _HomeAppointmentState extends State<HomeAppointment> {
               ],
             ),
           ),
-
           Container(
             width: 80,
             height: 100,
@@ -429,7 +420,6 @@ class _HomeAppointmentState extends State<HomeAppointment> {
     );
   }
 
-  //  DOCTORS
   Widget _buildDoctors() {
     final docs = filteredDoctors;
 
@@ -498,7 +488,6 @@ class _HomeAppointmentState extends State<HomeAppointment> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Avatar
             Center(
               child: Container(
                 width: 70,
@@ -507,13 +496,22 @@ class _HomeAppointmentState extends State<HomeAppointment> {
                   color: (doc["avatarColor"] as Color).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Center(
-                  child: Text(
-                    doc["initials"],
-                    style: TextStyle(
-                      color: doc["avatarColor"] as Color,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.network(
+                    doc["imageUrl"] as String,
+                    width: 70,
+                    height: 70,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Center(
+                      child: Text(
+                        doc["initials"],
+                        style: TextStyle(
+                          color: doc["avatarColor"] as Color,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -539,36 +537,22 @@ class _HomeAppointmentState extends State<HomeAppointment> {
             const SizedBox(height: 6),
             Row(
               children: [
-                const Icon(
-                  Icons.access_time,
-                  size: 11,
-                  color: Color(0xFF888AAA),
-                ),
+                const Icon(Icons.access_time, size: 11, color: Color(0xFF888AAA)),
                 const SizedBox(width: 3),
                 Text(
                   doc["experience"],
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: Color(0xFF888AAA),
-                  ),
+                  style: const TextStyle(fontSize: 10, color: Color(0xFF888AAA)),
                 ),
               ],
             ),
             const SizedBox(height: 2),
             Row(
               children: [
-                const Icon(
-                  Icons.people_outline,
-                  size: 11,
-                  color: Color(0xFF888AAA),
-                ),
+                const Icon(Icons.people_outline, size: 11, color: Color(0xFF888AAA)),
                 const SizedBox(width: 3),
                 Text(
                   "${doc["patients"]} Patients",
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: Color(0xFF888AAA),
-                  ),
+                  style: const TextStyle(fontSize: 10, color: Color(0xFF888AAA)),
                 ),
               ],
             ),
@@ -603,13 +587,22 @@ class _HomeAppointmentState extends State<HomeAppointment> {
                 color: (doc["avatarColor"] as Color).withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Center(
-                child: Text(
-                  doc["initials"],
-                  style: TextStyle(
-                    color: doc["avatarColor"] as Color,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.network(
+                  doc["imageUrl"] as String,
+                  width: 64,
+                  height: 64,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Center(
+                    child: Text(
+                      doc["initials"],
+                      style: TextStyle(
+                        color: doc["avatarColor"] as Color,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -660,17 +653,9 @@ class _HomeAppointmentState extends State<HomeAppointment> {
         if (i < rating.floor()) {
           return const Icon(Icons.star, color: Color(0xFFFFB300), size: 13);
         } else if (i < rating) {
-          return const Icon(
-            Icons.star_half,
-            color: Color(0xFFFFB300),
-            size: 13,
-          );
+          return const Icon(Icons.star_half, color: Color(0xFFFFB300), size: 13);
         } else {
-          return const Icon(
-            Icons.star_border,
-            color: Color(0xFFFFB300),
-            size: 13,
-          );
+          return const Icon(Icons.star_border, color: Color(0xFFFFB300), size: 13);
         }
       }),
     );

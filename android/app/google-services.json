@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "875183317420",
+    "project_id": "vitalaapp-45889",
+    "storage_bucket": "vitalaapp-45889.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:875183317420:android:6f5eb00416957adc2a9a09",
+        "android_client_info": {
+          "package_name": "com.example.vitala_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "875183317420-db8qlqml39mip6171t6nklgsa68231t7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.vitala_app",
+            "certificate_hash": "45e1bfb9818ecfa90ea79d45e44800d0f0fb7a5d"
+          }
+        },
+        {
+          "client_id": "875183317420-evn61g8o4e9fml4l3i1rro2v9bblp5gt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCA3FgZyCXTZJrsErv_NtK8ObvhpaS30-Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "875183317420-evn61g8o4e9fml4l3i1rro2v9bblp5gt.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "875183317420-0b5t6g1ttfevrt2jd58o72qevhmvrm69.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.vitalaApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

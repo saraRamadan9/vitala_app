@@ -4,7 +4,11 @@ import 'package:intl/intl.dart';
 import 'package:vitala_app/core/routing/app_routes.dart';
 
 class BookingPage extends StatefulWidget {
-  const BookingPage({super.key});
+  // Price of the selected test, forwarded from TestDetailsPage so it can
+  // reach the payment step at the end of the booking flow.
+  final String price;
+
+  const BookingPage({super.key, this.price = "0 EGP"});
 
   @override
   State<BookingPage> createState() => _BookingPageState();
@@ -178,6 +182,7 @@ class _BookingPageState extends State<BookingPage> {
             extra: {
               'selectedDate': selectedDate,
               'selectedTime': selectedTime,
+              'price': widget.price,
             },
           );
         },

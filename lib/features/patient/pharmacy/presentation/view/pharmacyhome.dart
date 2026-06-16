@@ -4,29 +4,17 @@ import 'package:vitala_app/core/constants/color.dart';
 import 'package:vitala_app/core/routing/app_routes.dart';
 import 'package:vitala_app/core/widgets/custom_bottom_nav.dart';
 import 'package:vitala_app/core/widgets/custom_buttom.dart';
-import 'package:vitala_app/core/widgets/custom_text_field.dart';
 import 'package:vitala_app/features/patient/pharmacy/controller/daily_essentialcontroller.dart';
 import 'package:vitala_app/features/patient/pharmacy/presentation/view/widgets/popular_categories.dart';
+import 'package:vitala_app/features/patient/pharmacy/presentation/view/widgets/search_field.dart';
 
-class Pharmacyhome extends StatefulWidget {
+class Pharmacyhome extends StatelessWidget {
   const Pharmacyhome({super.key});
-
-  @override
-  State<Pharmacyhome> createState() => _PharmacyhomeState();
-}
-
-class _PharmacyhomeState extends State<Pharmacyhome> {
-  final TextEditingController searchController = TextEditingController();
-
-  @override
-  void dispose() {
-    searchController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[50],
       appBar: AppBar(
         title: const Text(
           "Pharmacy",
@@ -37,9 +25,10 @@ class _PharmacyhomeState extends State<Pharmacyhome> {
         ),
         centerTitle: true,
         backgroundColor: Colors.white,
+        elevation: 0,
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () => GoRouter.of(context).pushNamed(AppRoutes.cardview),
             icon: const Icon(
               Icons.shopping_cart_outlined,
               color: AppColors.primarycolor,
@@ -50,94 +39,107 @@ class _PharmacyhomeState extends State<Pharmacyhome> {
 
       body: SingleChildScrollView(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CustomTextField(
-              fillColor: const Color(0xffF1F5F9),
-              controller: searchController,
-              label: "",
-              prefixIcon: const Icon(Icons.search_outlined),
-              hinttext: "Search medicine, masks, vitamins",
-              fontSize: 16,
+            // ── Search bar (navigates to search screen) ──────────────────
+            const PharmacySearchField(),
+
+            const SizedBox(height: 16),
+
+            // ── "Can't find your medicine?" banner ───────────────────────
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  color: const Color(0xFFC6EFFF),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 0, 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "Can't find\nyour medicine?",
+                              style: TextStyle(
+                                  color: AppColors.blue,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 12),
+                            PrimaryButtonWidget(
+                              onpress: () => GoRouter.of(context)
+                                  .pushNamed(AppRoutes.requestmedicine),
+                              buttonColor: AppColors.blue,
+                              width: 150,
+                              height: 44,
+                              textcolor: Colors.white,
+                              fontsize: 14,
+                              buttontext: "Request it here",
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Banner image
+                    ClipRRect(
+                      borderRadius: const BorderRadius.horizontal(
+                          right: Radius.circular(20)),
+                      child: Image.network(
+                        'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=240&h=160&fit=crop',
+                        width: 130,
+                        height: 130,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 130,
+                          height: 130,
+                          color: const Color(0xFFB0DEF5),
+                          child: const Icon(Icons.medication,
+                              size: 48, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
 
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
 
-            Container(
-              width: 369,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(30),
-                color: const Color(0xFFC6EFFF),
-              ),
-              child: Column(
+            // ── Popular Categories header ─────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const SizedBox(height: 20),
                   const Text(
-                    "Can't find your medicine?",
-                    style: TextStyle(color: AppColors.blue, fontSize: 16),
+                    "Popular Categories",
+                    style: TextStyle(
+                      color: AppColors.primarycolor,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: const Alignment(1.4, 0),
-                          child: PrimaryButtonWidget(
-                            onpress: () {
-                              GoRouter.of(context).pushNamed(AppRoutes.requestmedicine);
-                            },
-                            buttonColor: AppColors.blue,
-                            width: 169,
-                            height: 44,
-                            textcolor: Colors.white,
-                            fontsize: 16,
-                            buttontext: "Request it here",
-                          ),
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Image.asset(
-                          'assets/medicinepharmacy.png',
-                          width: 120,
-                          height: 120,
-                        ),
-                      ),
-                    ],
+                  TextButton(
+                    onPressed: () {},
+                    child: const Text(
+                      "View All",
+                      style: TextStyle(color: AppColors.blue),
+                    ),
                   ),
                 ],
               ),
             ),
 
-            const SizedBox(height: 19),
-
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "Popular Categories",
-                  style: TextStyle(
-                    color: AppColors.primarycolor,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                TextButton(
-                  onPressed: null,
-                  child: Text(
-                    "View All",
-                    style: TextStyle(color: AppColors.blue),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 19),
-
-             PopularCategories(),
+            PopularCategories(),
 
             const SizedBox(height: 24),
 
-             DailyEssentialsView(),
+            DailyEssentialsView(),
 
             const SizedBox(height: 20),
           ],

@@ -29,14 +29,31 @@ class AppRoutes {
   static const String categories = '/categories';
   static const String productsection = '/ProductSection';
   static const String createpassword = '/createpassword';
-    static const String docotrhome = '/doctorhome'; 
-    static const String reward = '/reward';  
-      static const String requestmedicine= '/requestmedicine';  
-      static const String  productDetails= '/productDetails';  
+static const String docotrhome = '/doctorhome'; 
+  static const String rewards = 'rewards'; 
+ static const String requestmedicine= '/requestmedicine';  
+ static const String  productDetails= '/productDetails';  
+ static const String  cardview= '/cardview'; 
+ static const String  shippigaddress= '/shippigaddress';  
+  static const String  payment= '/payment';  
+ static const String  WalletScreen = '/WalletScreen';  
+ static const String pharmacySearch = 'pharmacySearch';
+ static const String categoryProducts  = 'categoryProducts';
+  static const String orderConfirmation   = 'orderConfirmation';   
+  static const String profiledoctor=  '/profiledoctor';
+  static const String WaitingListApp=  '/WaitingListApp';
+  static const String Patientappointment=  '/Patientappointment';
+  static const String AvailabilityTimeScreen=  '/AvailabilityTimeScreen';
+ static const String pharmacistHome    = 'pharmacistHome';
+   static const String pharmacistProfile = 'pharmacistProfile';
+   static const String pharmacyManager   = 'pharmacyManager';
+
+
+
 
      
 
 
-                        
+                      
 
 }

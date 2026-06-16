@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:vitala_app/features/patient/Appointment/controller/apointment_viewmodel.dart';
 import 'package:vitala_app/features/patient/Appointment/view/appointment3.dart';
 import 'package:vitala_app/features/patient/Appointment/view/wating_list.dart';
 
@@ -7,6 +9,7 @@ class AppointmentScreen2 extends StatefulWidget {
   final String specialty;
   final String initials;
   final Color avatarColor;
+  final String imageUrl;
 
   const AppointmentScreen2({
     super.key,
@@ -14,6 +17,7 @@ class AppointmentScreen2 extends StatefulWidget {
     required this.specialty,
     required this.initials,
     required this.avatarColor,
+    required this.imageUrl,
   });
 
   @override
@@ -21,9 +25,12 @@ class AppointmentScreen2 extends StatefulWidget {
 }
 
 class _AppointmentScreen2State extends State<AppointmentScreen2> {
-  int selectedDayIndex = 2;
-  String selectedTime = "07:40 PM";
-  int currentMonthOffset = 0;
+
+  final AppointmentViewModel _viewModel = AppointmentViewModel();
+
+  int selectedDayIndex = 0;
+  String selectedTime = "";
+  int currentWeekOffset = 0;
 
   final List<String> months = [
     "January", "February", "March", "April",
@@ -31,26 +38,38 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
     "September", "October", "November", "December"
   ];
 
-  int get currentMonthIndex => (7 + currentMonthOffset) % 12;
-  String get currentMonth => months[currentMonthIndex];
-
-  final List<Map<String, String>> days = [
-    {"day": "Sun", "date": "01"},
-    {"day": "Mon", "date": "02"},
-    {"day": "Tue", "date": "03"},
-    {"day": "Wed", "date": "04"},
-    {"day": "Thu", "date": "05"},
-    {"day": "Fri", "date": "06"},
-    {"day": "Sat", "date": "07"},
+  final List<String> weekDayNames = [
+    "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"
   ];
 
-  final Set<int> fullyBookedDays = {1, 4}; // Mon=1, Thu=4 محجوزين
+  /// أول يوم في الأسبوع المعروض حالياً (يبدأ من اليوم الحقيقي)
+  DateTime get _weekStart =>
+      DateTime.now().add(Duration(days: currentWeekOffset * 7));
+
+  /// قائمة الأيام الحقيقية للأسبوع المعروض (7 أيام بدءاً من اليوم/الأسبوع الحالي)
+  List<DateTime> get weekDates =>
+      List.generate(7, (i) => _weekStart.add(Duration(days: i)));
+
+  /// التاريخ المختار فعلياً
+  DateTime get selectedDate => weekDates[selectedDayIndex];
+
+  /// الشهر المعروض بناءً على التاريخ المختار
+  String get currentMonth => months[selectedDate.month - 1];
+
+  /// قائمة الأيام المعروضة فى الواجهة (مبنية على التواريخ الحقيقية)
+  List<Map<String, String>> get days => weekDates
+      .map((d) => {
+            "day": weekDayNames[d.weekday % 7],
+            "date": d.day.toString().padLeft(2, '0'),
+          })
+      .toList();
 
   final Map<int, Set<String>> bookedSlotsByDay = {
     2: {
       "10:10 AM", "10:30 AM", "10:50 AM", "11:20 AM", "11:40 AM",
-      "02:00 PM", "07:00 PM", "07:20 PM", "07:40 PM", "08:00 PM", "08:20 PM"}, // Tue عنده بعض محجوز
-    5: {"10:10 AM", "10:50 AM", "11:20 AM", "02:00 PM", "07:20 PM"}, // Fri
+      "02:00 PM", "07:00 PM", "07:20 PM", "07:40 PM", "08:00 PM", "08:20 PM"
+    },
+    5: {"10:10 AM", "10:50 AM", "11:20 AM", "02:00 PM", "07:20 PM"},
   };
 
   final List<String> morningSlots = [
@@ -62,17 +81,31 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
     "07:40 PM", "08:00 PM", "08:20 PM",
   ];
 
-  //  helpers
-  bool _isDayFullyBooked(int dayIndex) =>
-      fullyBookedDays.contains(dayIndex);
-
   bool _isSlotBooked(String time) =>
       bookedSlotsByDay[selectedDayIndex]?.contains(time) ?? false;
 
-  bool get _allSlotsBooked {
+  bool _isDayFullyBooked(int dayIndex) {
     final allSlots = [...morningSlots, ...eveningSlots];
-    final booked = bookedSlotsByDay[selectedDayIndex] ?? {};
+    final booked = bookedSlotsByDay[dayIndex] ?? {};
     return booked.containsAll(allSlots);
+  }
+
+  /// يتحقق إن كان الوقت المحدد في يوم معين قد فات بالفعل (بالنسبة لليوم الحالي فقط)
+  bool _isPastTime(int dayIndex, String time) {
+    final date = weekDates[dayIndex];
+    try {
+      final parsedTime = DateFormat("hh:mm a").parse(time);
+      final slotDateTime = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        parsedTime.hour,
+        parsedTime.minute,
+      );
+      return slotDateTime.isBefore(DateTime.now());
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -100,7 +133,6 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
     );
   }
 
-  //  APP BAR
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       backgroundColor: Colors.white,
@@ -114,8 +146,7 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
             color: const Color(0xFFF0F4FF),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Color(0xFF1E2A8C), size: 18),
+          child: const Icon(Icons.west_rounded, color: Color(0xFF1E2A8C), size: 18),
         ),
       ),
       title: const Text(
@@ -129,7 +160,6 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
     );
   }
 
-  //  DOCTOR CARD
   Widget _buildDoctorCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -146,13 +176,22 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
               color: widget.avatarColor.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Center(
-              child: Text(
-                widget.initials,
-                style: TextStyle(
-                  color: widget.avatarColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 22,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.network(
+                widget.imageUrl,
+                width: 64,
+                height: 64,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Center(
+                  child: Text(
+                    widget.initials,
+                    style: TextStyle(
+                      color: widget.avatarColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 22,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -181,9 +220,7 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
                     Icon(Icons.star, color: Color(0xFFFFB300), size: 14),
                     Icon(Icons.star_half, color: Color(0xFFFFB300), size: 14),
                     SizedBox(width: 4),
-                    Text("4.5",
-                        style: TextStyle(
-                            fontSize: 12, color: Color(0xFF888AAA))),
+                    Text("4.5", style: TextStyle(fontSize: 12, color: Color(0xFF888AAA))),
                   ],
                 ),
               ],
@@ -206,21 +243,30 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
     );
   }
 
-  //  MONTH SELECTOR
   Widget _buildMonthSelector() {
+    final bool canGoBack = currentWeekOffset > 0;
     return Row(
       children: [
         GestureDetector(
-          onTap: () => setState(() => currentMonthOffset--),
+          onTap: canGoBack
+              ? () => setState(() {
+                    currentWeekOffset--;
+                    selectedDayIndex = 0;
+                    selectedTime = "";
+                  })
+              : null,
           child: Container(
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: const Color(0xFFF0F4FF),
+              color: canGoBack ? const Color(0xFFF0F4FF) : Colors.grey.shade100,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(Icons.chevron_left,
-                color: Color(0xFF1E2A8C), size: 20),
+            child: Icon(
+              Icons.chevron_left,
+              color: canGoBack ? const Color(0xFF1E2A8C) : Colors.grey.shade300,
+              size: 20,
+            ),
           ),
         ),
         const SizedBox(width: 10),
@@ -230,12 +276,13 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
               fontWeight: FontWeight.bold,
               color: Color(0xFF1A1A2E),
             )),
-        const SizedBox(width: 6),
-        const Icon(Icons.keyboard_arrow_down_rounded,
-            color: Color(0xFF888AAA), size: 20),
         const Spacer(),
         GestureDetector(
-          onTap: () => setState(() => currentMonthOffset++),
+          onTap: () => setState(() {
+            currentWeekOffset++;
+            selectedDayIndex = 0;
+            selectedTime = "";
+          }),
           child: Container(
             width: 32,
             height: 32,
@@ -243,15 +290,13 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
               color: const Color(0xFFF0F4FF),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(Icons.chevron_right,
-                color: Color(0xFF1E2A8C), size: 20),
+            child: const Icon(Icons.chevron_right, color: Color(0xFF1E2A8C), size: 20),
           ),
         ),
       ],
     );
   }
 
-  //  DAYS ROW
   Widget _buildDaysRow() {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -267,12 +312,9 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
           final bool isFullyBooked = _isDayFullyBooked(index);
 
           return GestureDetector(
-            // لو اليوم محجوز بالكامل مينفعش يُختار
-            onTap: isFullyBooked
-                ? null
-                : () => setState(() {
+            onTap: () => setState(() {
               selectedDayIndex = index;
-              selectedTime = ""; // reset الوقت لما تغير اليوم
+              selectedTime = "";
             }),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
@@ -280,10 +322,10 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
                 color: isFullyBooked
-                    ? Colors.grey.shade200          // محجوز = رمادي
+                    ? Colors.grey.shade200
                     : isSelected
-                    ? const Color(0xFF1E2A8C)   // مختار = أزرق
-                    : Colors.transparent,
+                        ? const Color(0xFF1E2A8C)
+                        : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -296,8 +338,8 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
                       color: isFullyBooked
                           ? Colors.grey.shade400
                           : isSelected
-                          ? Colors.white.withValues(alpha: 0.8)
-                          : const Color(0xFF888AAA),
+                              ? Colors.white.withValues(alpha: 0.8)
+                              : const Color(0xFF888AAA),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -309,11 +351,10 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
                       color: isFullyBooked
                           ? Colors.grey.shade400
                           : isSelected
-                          ? Colors.white
-                          : const Color(0xFF1A1A2E),
+                              ? Colors.white
+                              : const Color(0xFF1A1A2E),
                     ),
                   ),
-                  // نقطة صغيرة تدل إنه محجوز
                   if (isFullyBooked) ...[
                     const SizedBox(height: 4),
                     Container(
@@ -334,7 +375,6 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
     );
   }
 
-  //  SLOTS SECTION
   Widget _buildSlotsSection(String title, List<String> slots) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,42 +398,43 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
   Widget _buildTimeSlot(String time) {
     final bool isSelected = selectedTime == time;
     final bool isBooked = _isSlotBooked(time);
+    final bool isPast = _isPastTime(selectedDayIndex, time);
+    final bool isDisabled = isBooked || isPast;
 
     return GestureDetector(
-      // لو محجوز مينفعش يُختار
-      onTap: isBooked ? null : () => setState(() => selectedTime = time),
+      onTap: isDisabled ? null : () => setState(() => selectedTime = time),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         decoration: BoxDecoration(
-          color: isBooked
-              ? Colors.grey.shade100                // محجوز = رمادي فاتح
+          color: isDisabled
+              ? Colors.grey.shade100
               : isSelected
-              ? const Color(0xFF1E2A8C)         // مختار = أزرق
-              : Colors.white,
+                  ? const Color(0xFF1E2A8C)
+                  : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isBooked
+            color: isDisabled
                 ? Colors.grey.shade300
                 : isSelected
-                ? const Color(0xFF1E2A8C)
-                : Colors.grey.shade200,
+                    ? const Color(0xFF1E2A8C)
+                    : Colors.grey.shade200,
           ),
-          boxShadow: isSelected && !isBooked
+          boxShadow: isSelected && !isDisabled
               ? [
-            BoxShadow(
-              color: const Color(0xFF1E2A8C).withValues(alpha: 0.25),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            )
-          ]
+                  BoxShadow(
+                    color: const Color(0xFF1E2A8C).withValues(alpha: 0.25),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  )
+                ]
               : [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            )
-          ],
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.03),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  )
+                ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -403,20 +444,21 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: isBooked
-                    ? Colors.grey.shade400          // محجوز = نص رمادي
+                color: isDisabled
+                    ? Colors.grey.shade400
                     : isSelected
-                    ? Colors.white
-                    : const Color(0xFF444466),
-                decoration: isBooked
-                    ? TextDecoration.lineThrough    // خط على المحجوز
-                    : TextDecoration.none,
+                        ? Colors.white
+                        : const Color(0xFF444466),
+                decoration: isDisabled ? TextDecoration.lineThrough : TextDecoration.none,
               ),
             ),
             if (isBooked) ...[
               const SizedBox(width: 4),
-              Icon(Icons.lock_outline_rounded,
-                  size: 11, color: Colors.grey.shade400),
+              Icon(Icons.lock_outline_rounded, size: 11, color: Colors.grey.shade400),
+            ],
+            if (isPast && !isBooked) ...[
+              const SizedBox(width: 4),
+              Icon(Icons.history_rounded, size: 11, color: Colors.grey.shade400),
             ],
           ],
         ),
@@ -424,84 +466,84 @@ class _AppointmentScreen2State extends State<AppointmentScreen2> {
     );
   }
 
-  //  ACTION BUTTON (Confirm أو Waiting List)
   Widget _buildActionButton() {
-    // لو كل الـ slots محجوزة → Waiting List
-    if (_allSlotsBooked) {
-      return SizedBox(
-        width: double.infinity,
-        height: 56,
-        child: ElevatedButton.icon(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => WaitingListScreen(
-                  doctorName: widget.doctorName,
-                  specialty: widget.specialty,
-                ),
-              ),
-            );
-          },
-          icon: const Icon(Icons.access_time_rounded,
-              color: Colors.white, size: 20),
-          label: const Text(
-            "Join Waiting List",
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFE53935),
-            elevation: 4,
-            shadowColor: const Color(0xFFE53935).withValues(alpha: 0.4),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-        ),
-      );
-    }
-
-    final bool canConfirm = selectedTime.isNotEmpty;
+    final bool isFullyBooked = _isDayFullyBooked(selectedDayIndex);
+    final bool isPastSelectedTime =
+        selectedTime.isNotEmpty && _isPastTime(selectedDayIndex, selectedTime);
+    final bool canConfirm =
+        selectedTime.isNotEmpty && !isFullyBooked && !isPastSelectedTime;
 
     return SizedBox(
       width: double.infinity,
       height: 56,
       child: ElevatedButton(
-        onPressed: canConfirm
-            ? () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const AppointmentScreen3(),
-            ),
-          );
-        }
-            : null,
+        onPressed: _viewModel.isLoading
+            ? null
+            : canConfirm
+                ? () async {
+                    if (_isPastTime(selectedDayIndex, selectedTime)) {
+                      setState(() => selectedTime = "");
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("This time slot is no longer available. Please choose another time."),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                      return;
+                    }
+
+                    final success = await _viewModel.confirmAppointment(
+                      doctorName: widget.doctorName,
+                      doctorImageUrl: widget.imageUrl,
+                      specialty: widget.specialty,
+                      date: "$currentMonth ${selectedDate.day.toString().padLeft(2, '0')}, ${selectedDate.year}",
+                      time: selectedTime,
+                    );
+
+                    if (success && mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Appointment booked successfully!"),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const AppointmentScreen3()),
+                      );
+                    } else if (_viewModel.errorMessage != null && mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(_viewModel.errorMessage!)),
+                      );
+                    }
+                  }
+                : isFullyBooked
+                    ? () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => WaitingListScreenpatient(
+                              doctorName: widget.doctorName,
+                              specialty: widget.specialty,
+                            ),
+                          ),
+                        );
+                      }
+                    : null,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF1E2A8C),
+          backgroundColor: isFullyBooked ? const Color(0xFFE53935) : const Color(0xFF1E2A8C),
           disabledBackgroundColor: Colors.grey.shade300,
-          elevation: canConfirm ? 4 : 0,
-          shadowColor: const Color(0xFF1E2A8C).withValues(alpha: 0.4),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
-        child: const Text(
-          "Confirm Appointment",
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
-        ),
+        child: _viewModel.isLoading
+            ? const CircularProgressIndicator(color: Colors.white)
+            : Text(
+                isFullyBooked ? "Join Waiting List" : "Confirm Appointment",
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+              ),
       ),
     );
   }
 }
-
-
-

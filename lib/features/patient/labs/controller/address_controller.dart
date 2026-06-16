@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart' as latlng;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' as latlng;
 import 'package:geolocator/geolocator.dart';
@@ -11,7 +10,7 @@ class AddressController {
   String selectedSlot = "10:00 AM - 12:00 PM";
   String selectedGovernorate = "القاهرة";
 
-  final Set<latlng.Marker> markers = {};
+  final Set<Marker> markers = {};
 
   VoidCallback? onUpdate;
   MapController? mapController;
@@ -89,7 +88,7 @@ class AddressController {
   void _addMarker() {
     markers.clear();
     markers.add(
-      latlng.Marker(
+      Marker(
         point: selectedPosition,
         child: const Icon(Icons.location_pin, color: Colors.red, size: 50),
       ),

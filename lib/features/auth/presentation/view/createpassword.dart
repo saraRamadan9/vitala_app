@@ -5,7 +5,7 @@ import 'package:vitala_app/core/constants/style.dart';
 import 'package:vitala_app/core/routing/app_routes.dart';
 import 'package:vitala_app/core/widgets/custom_back_button.dart';
 import 'package:vitala_app/core/widgets/custom_text_field.dart';
-import 'package:vitala_app/features/auth/presentation/view_model/resetpassword.dart';
+import 'package:vitala_app/features/auth/presentation/controller/resetpassword.dart';
 
 class Createpassword extends StatefulWidget {
   const Createpassword({super.key});

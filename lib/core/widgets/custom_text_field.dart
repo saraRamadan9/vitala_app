@@ -19,6 +19,10 @@ class CustomTextField extends StatelessWidget {
 
   final Color? labelColor;
 
+  // ✅ الإضافة الجديدة
+  final List<String>? autofillHints;
+  final TextInputType? keyboardType;
+
   const CustomTextField({
     super.key,
     required this.label,
@@ -37,6 +41,10 @@ class CustomTextField extends StatelessWidget {
     this.borderWidth = 1,
 
     this.labelColor,
+
+    // ✅ الإضافة الجديدة
+    this.autofillHints,
+    this.keyboardType,
   });
 
   OutlineInputBorder _border() {
@@ -76,6 +84,10 @@ class CustomTextField extends StatelessWidget {
               obscureText: ispassword,
               validator: validator,
               style: const TextStyle(fontSize: 14, color: Colors.black),
+
+              // ✅ الإضافة الجديدة
+              autofillHints: autofillHints,
+              keyboardType: keyboardType,
 
               decoration: InputDecoration(
                 filled: true,

@@ -5,7 +5,7 @@ import 'package:vitala_app/core/routing/app_routes.dart';
 import 'package:vitala_app/core/widgets/custom_back_button.dart';
 import 'package:vitala_app/core/widgets/custom_buttom.dart';
 import 'package:vitala_app/core/widgets/custom_text_field.dart';
-import 'package:vitala_app/features/auth/presentation/view_model/viewmodel_auth.dart';
+import 'package:vitala_app/features/auth/presentation/controller/viewmodel_auth.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -15,7 +15,7 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final vm = AuthViewModel();
+  final AuthViewModel vm = AuthViewModel();
 
   bool isTermsAccepted = false;
   String? role;
@@ -30,6 +30,39 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void dispose() {
     vm.dispose();
     super.dispose();
+  }
+
+  void _navigateAfterSuccess(String role) {
+    context.pushNamed(AppRoutes.verify, extra: role);
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    final successRole = await vm.signInWithGoogle();
+    if (!mounted) return;
+
+    if (successRole != null) {
+      // Navigate based on role after Google sign in
+      switch (successRole) {
+        case "Patient":
+          context.pushReplacementNamed(AppRoutes.home);
+          break;
+        case "Doctor":
+          context.pushReplacementNamed(AppRoutes.docotrhome);
+          break;
+        case "Pharmacist":
+          context.pushReplacementNamed(AppRoutes.pharmacy);
+          break;
+        case "Admin":
+          context.pushReplacementNamed(AppRoutes.home);
+          break;
+        default:
+          context.pushReplacementNamed(AppRoutes.home);
+      }
+    } else if (vm.errorMessage != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(vm.errorMessage!)),
+      );
+    }
   }
 
   @override
@@ -52,9 +85,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 const SizedBox(height: 20),
 
-                /// TITLE (كما هو)
+                /// TITLE
                 Text(
-                  "Sign Up as ${role ?? ""}",
+                  "Sign Up as ${role ?? "Patient"}",
                   style: const TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
@@ -64,7 +97,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 40),
 
-                /// EMAIL (كما هو)
+                /// EMAIL
                 CustomTextField(
                   label: "Email Address",
                   hinttext: "Enter Your Email Address",
@@ -131,7 +164,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 25),
 
-                /// TERMS (زي ما هو)
+                /// TERMS
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -163,38 +196,40 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 20),
 
-                /// 🔥 SIGN UP (FIXED NAVIGATION ONLY)
+                /// SIGN UP BUTTON
                 PrimaryButtonWidget(
-                  buttontext: "Sign up",
+                  buttontext: vm.isLoading ? "جاري التسجيل..." : "Sign up",
                   buttonColor: const Color(0xff1D2190),
                   textcolor: Colors.white,
-                  onpress: () async {
-                    if (!isTermsAccepted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("You must accept terms first"),
-                        ),
-                      );
-                      return;
-                    }
+                  onpress: vm.isLoading
+                      ? null
+                      : () async {
+                          if (!isTermsAccepted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("You must accept terms first"),
+                              ),
+                            );
+                            return;
+                          }
 
-                    bool success = await vm.register();
+                          vm.setRole(role ?? "Patient");
 
-                    if (success && context.mounted) {
-                      vm.setRole(role ?? "");
+                          bool success = await vm.register();
 
-                      /// ✅ FIX ONLY: go to OTP instead of login
-                      context.pushNamed(
-                        AppRoutes.verify,
-                        extra: role,
-                      );
-                    }
-                  },
+                          if (success && mounted) {
+                            _navigateAfterSuccess(role ?? "Patient");
+                          } else if (vm.errorMessage != null && mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(vm.errorMessage!)),
+                            );
+                          }
+                        },
                 ),
 
                 const SizedBox(height: 15),
 
-                /// LOGIN (زي ما هو)
+                /// LOGIN LINK
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -219,7 +254,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 20),
 
-                /// DIVIDER (زي ما هو)
+                /// DIVIDER
                 const Row(
                   children: [
                     Expanded(child: Divider(color: AppColors.primarycolor)),
@@ -236,8 +271,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const SizedBox(height: 20),
 
+                /// GOOGLE BUTTON
                 InkWell(
-                  onTap: () {},
+                  onTap: _handleGoogleSignIn,
                   child: Image.asset("assets/google.png", width: 50),
                 ),
 

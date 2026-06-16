@@ -1,4 +1,3 @@
-
 class ProductDetailsController {
   final String imageUrl;
   final String productName;
@@ -16,7 +15,8 @@ class ProductDetailsController {
     required this.productSubtitle,
     required this.price,
     this.rating = 4.8,
-    this.dosageInstructions = "• Adults: 1-2 tablets every 4 to 6 hours as required.\n• Do not exceed 8 tablets in 24 hours.",
+    this.dosageInstructions =
+        "• Adults: 1-2 tablets every 4 to 6 hours as required.\n• Do not exceed 8 tablets in 24 hours.",
     this.isInStock = true,
   });
 
@@ -25,27 +25,26 @@ class ProductDetailsController {
   }
 
   void decreaseQuantity() {
-    if (quantity > 1) quantity--;
+    if (quantity > 1) {
+      quantity--;
+    }
   }
 
   Future<bool> addToCart() async {
     try {
-      // TODO: Connect with your backend / Firebase
-      print("Added to cart: $quantity x $productName");
+      print("Added To Cart => $productName");
       return true;
     } catch (e) {
-      print("Error adding to cart: $e");
+      print(e);
       return false;
     }
   }
 
   Future<bool> requestStock() async {
     try {
-      // TODO: Request stock logic
-      print("Stock requested for: $productName");
+      print("Stock requested for $productName");
       return true;
     } catch (e) {
-      print("Error requesting stock: $e");
       return false;
     }
   }

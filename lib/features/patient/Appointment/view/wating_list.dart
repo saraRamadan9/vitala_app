@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:vitala_app/features/patient/Appointment/view/home_appointment.dart';
 
-
-class WaitingListScreen extends StatelessWidget {
+class WaitingListScreenpatient extends StatelessWidget {
   final String doctorName;
   final String specialty;
 
-  const WaitingListScreen({
+  const WaitingListScreenpatient({
     super.key,
     required this.doctorName,
     required this.specialty,
@@ -21,72 +21,74 @@ class WaitingListScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
             children: [
-              const SizedBox(height: 20),
+              const SizedBox(height: 30),
               _buildTopIcon(),
-              const SizedBox(height: 24),
+              const SizedBox(height: 30),
+
               const Text(
                 "Waiting List",
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 26,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF1A1A2E),
                 ),
               ),
               const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E2A8C).withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Text(
-                "STATUS: CONFIRMED",
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E2A8C),
-                  letterSpacing: 1,
+
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E2A8C).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: const Text(
+                  "STATUS: ON WAITING LIST",
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E2A8C),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              "No Appointments Available Right Now",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1E2A8C),
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              "All appointment slots for this doctor are currently booked. You've been successfully added to the Waiting List.",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: Color(0xFF666688),
-                height: 1.6,
-              ),
-            ),
-            const SizedBox(height: 24),
-            _buildInfoBox(),
-            const SizedBox(height: 28),
-            _buildStatsRow(),
 
-            _buildDashboardButton(context),
-            const SizedBox(height: 12),
-            const Text(
-              "Position refreshed: Just now",
-              style: TextStyle(fontSize: 11, color: Color(0xFF888AAA)),
-            ),
-            const SizedBox(height: 20),
-          ],
+              const SizedBox(height: 30),
+
+              const Text(
+                "You are now on the waiting list",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1A1A2E),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              const Text(
+                "If a slot becomes available, we will notify you immediately.",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15.5,
+                  height: 1.5,
+                  color: Color(0xFF666688),
+                ),
+              ),
+
+              const SizedBox(height: 40),
+              _buildInfoBox(),
+              const SizedBox(height: 40),
+
+              _buildDashboardButton(context),
+              const SizedBox(height: 20),
+            ],
+          ),
         ),
       ),
-    )
-        );
+    );
   }
+
+  // ───────────────────────── AppBar ─────────────────────────
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
@@ -97,163 +99,101 @@ class WaitingListScreen extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: const Color(0xFFF0F4FF),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Color(0xFF1E2A8C), size: 18),
+          child: const Icon(
+            Icons.west_rounded,
+            color: Color(0xFF1E2A8C),
+            size: 18,
+          ),
         ),
       ),
       title: const Text(
         "Waiting List",
-        style: TextStyle(
-          color: Color(0xFF1A1A2E),
-          fontWeight: FontWeight.bold,
-          fontSize: 17,
-        ),
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
       ),
     );
   }
+
+  // ───────────────────────── UI ─────────────────────────
 
   Widget _buildTopIcon() {
     return Stack(
       alignment: Alignment.bottomRight,
       children: [
         Container(
-          width: 90,
-          height: 90,
+          width: 100,
+          height: 100,
           decoration: BoxDecoration(
             color: const Color(0xFF1E2A8C),
             borderRadius: BorderRadius.circular(24),
           ),
-          child: const Icon(Icons.calendar_month_rounded,
-              color: Colors.white, size: 46),
+          child: const Icon(
+            Icons.hourglass_bottom_rounded,
+            color: Colors.white,
+            size: 50,
+          ),
         ),
         Container(
-          width: 28,
-          height: 28,
+          width: 32,
+          height: 32,
           decoration: const BoxDecoration(
             color: Color(0xFF1E2A8C),
             shape: BoxShape.circle,
           ),
-          child: const Icon(Icons.access_time_rounded,
-              color: Colors.white, size: 16),
+          child: const Icon(
+            Icons.notifications_active,
+            color: Colors.white,
+            size: 18,
+          ),
         ),
       ],
     );
   }
 
-  //  INFO BOX
   Widget _buildInfoBox() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border(
-          left: BorderSide(color: const Color(0xFF1E2A8C), width: 4),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          )
-        ],
-      ),
-      child: const Text(
-        "We'll notify you as soon as a time slot becomes available so you can book instantly.",
-        style: TextStyle(
-          fontSize: 13,
-          color: Color(0xFF444466),
-          height: 1.5,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFF1E2A8C).withValues(alpha: 0.2),
         ),
       ),
-    );
-  }
-
-  //  STATS ROW
-  Widget _buildStatsRow() {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildStatCard(
-            icon: Icons.format_list_numbered_rounded,
-            label: "QUEUE POSITION",
-            value: "#04",
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: _buildStatCard(
-            icon: Icons.notifications_outlined,
-            label: "ALERTS",
-            value: "SMS + App",
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatCard({
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          )
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: const Column(
         children: [
-          Icon(icon, color: const Color(0xFF1E2A8C), size: 22),
-          const SizedBox(height: 8),
+          Icon(Icons.info_outline, color: Color(0xFF1E2A8C), size: 28),
+          SizedBox(height: 12),
           Text(
-            label,
-            style: const TextStyle(
-              fontSize: 10,
-              color: Color(0xFF888AAA),
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF1A1A2E),
-            ),
+            "We'll send you a notification as soon as a time slot opens up.",
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14.5, height: 1.6),
           ),
         ],
       ),
     );
   }
 
-  //  DASHBOARD BUTTON
+  // ───────────────────────── FIXED BUTTON ─────────────────────────
+
   Widget _buildDashboardButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 56,
+      height: 58,
       child: ElevatedButton(
         onPressed: () {
-          // يرجع للـ Home
-          Navigator.popUntil(context, (route) => route.isFirst);
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const HomeAppointment(),
+            ),
+            (route) => false,
+          );
         },
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFF1E2A8C),
-          elevation: 4,
-          shadowColor: const Color(0xFF1E2A8C).withValues(alpha: 0.4),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -269,8 +209,8 @@ class WaitingListScreen extends StatelessWidget {
                 color: Colors.white,
               ),
             ),
-            SizedBox(width: 6),
-            Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+            SizedBox(width: 8),
+            Icon(Icons.arrow_forward_rounded, color: Colors.white),
           ],
         ),
       ),

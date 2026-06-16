@@ -121,7 +121,7 @@ class _HomeLabState extends State<HomeLab> {
                       ],
                     ),
 
-                    const SizedBox(height: 50),
+                    const SizedBox(height: 15),
 
                     SizedBox(
                       height: 220,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:vitala_app/core/constants/color.dart';
+import 'package:vitala_app/core/routing/app_routes.dart';
 import 'package:vitala_app/features/patient/pharmacy/controller/shipping_address.dart';
 
 class ShippingAddressView extends StatefulWidget {
@@ -273,26 +275,36 @@ class _ShippingAddressViewState extends State<ShippingAddressView> {
 
               // ==================== Save Button ====================
               SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: () => _controller.saveAddress(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primarycolor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: const Text(
-                    'Save',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
+  width: double.infinity,
+  height: 52,
+  child: ElevatedButton(
+    onPressed: () async {
+      final isValid = _controller.formKey.currentState?.validate() ?? false;
+
+      if (!isValid) return;
+
+      await _controller.saveAddress(context);
+
+      GoRouter.of(context).pushNamed(
+        AppRoutes.orderConfirmation,
+      );
+    },
+    style: ElevatedButton.styleFrom(
+      backgroundColor: AppColors.primarycolor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+      ),
+    ),
+    child: const Text(
+      'Save',
+      style: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.bold,
+        color: Colors.white,
+      ),
+    ),
+  ),
+),
 
               const SizedBox(height: 30),
             ],

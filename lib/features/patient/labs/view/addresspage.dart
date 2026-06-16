@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:vitala_app/features/patient/labs/controller/address_controller.dart';
-import 'package:vitala_app/features/patient/labs/view/payment.dart';
+import 'package:vitala_app/features/patient/payment/controller/payment_controller.dart';
+import 'package:vitala_app/features/patient/payment/view/payment_view.dart';
+import 'price_parser.dart';
 
 class AddressPage extends StatefulWidget {
   final DateTime selectedDate;
   final String selectedTime;
+  // Price of the booked test, e.g. "250 EGP", forwarded from BookingPage.
+  final String price;
 
   const AddressPage({
     super.key,
     required this.selectedDate,
     required this.selectedTime,
+    this.price = "0 EGP",
   });
 
   @override
@@ -134,22 +139,26 @@ class _AddressPageState extends State<AddressPage> {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF1E3A8A), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
                 onPressed: () {
-                  if (controller.selectedAddress.contains("اختر موقعك")) {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("يرجى تحديد الموقع")));
-                    return;
-                  }
+  if (controller.selectedAddress.contains("اختر موقعك")) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("يرجى تحديد الموقع")),
+    );
+    return;
+  }
 
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => PaymentPage(
-                        selectedDate: widget.selectedDate,
-                        selectedTime: widget.selectedTime,
-                        selectedAddress: controller.selectedAddress,
-                      ),
-                    ),
-                  );
-                },
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => PaymentPage(
+        selectedDate: widget.selectedDate,
+        selectedTime: controller.selectedSlot,
+        selectedAddress: controller.selectedAddress,
+        type: OrderType.lab,
+        amount: parsePriceString(widget.price),
+      ),
+    ),
+  );
+},
                 child: const Text("Next", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
               ),
             ),

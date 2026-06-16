@@ -14,7 +14,6 @@ class CustomBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     return BottomNavigationBar(
       currentIndex: currentIndex,
-
       onTap: (index) {
         switch (index) {
           case 0:
@@ -23,24 +22,26 @@ class CustomBottomNav extends StatelessWidget {
           case 1:
             context.go(AppRoutes.pharmacy);
             break;
-          // case 2:
-            // context.go(AppRoutes.shoppingcard);
-            // break;
+          case 2:
+            context.go(AppRoutes.cardview);
+            break;
           case 3:
-            context.go(AppRoutes.profile);
+            context.go(AppRoutes.WalletScreen);
             break;
         }
       },
-
       type: BottomNavigationBarType.fixed,
       selectedItemColor: Colors.blue,
       unselectedItemColor: Colors.grey,
-
       items: const [
         BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
         BottomNavigationBarItem(icon: Icon(Icons.medical_services), label: "Pharmacy"),
         BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: "Cart"),
-        BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.account_balance_wallet_outlined),
+          activeIcon: Icon(Icons.account_balance_wallet),
+          label: "Wallet",
+        ),
       ],
     );
   }
